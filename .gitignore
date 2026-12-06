@@ -1,0 +1,7 @@
+userscript/node_modules/
+userscript/tests/out/
+desktop/bin/
+desktop/obj/
+*.log
+.DS_Store
+Thumbs.db

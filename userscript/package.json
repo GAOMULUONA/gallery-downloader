@@ -1,0 +1,17 @@
+{
+  "name": "gallery-downloader-userscript",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-source gallery downloader userscript",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/core.test.mjs && node tests/ui.test.mjs && node tests/fallback.test.mjs && node tests/fixtures.test.mjs",
+    "test:core": "node tests/core.test.mjs",
+    "test:ui": "node tests/ui.test.mjs",
+    "test:fixtures": "node tests/fixtures.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

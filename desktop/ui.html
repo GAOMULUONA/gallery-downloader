@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+/*__PANEL_CSS__*/
+html,body{height:100%;margin:0;background:#111116;overflow:hidden}
+body{display:flex;align-items:stretch;justify-content:center}
+.nhd-panel{width:100%;height:100vh;max-height:none;border-radius:0;border:0;box-shadow:none;background:#15151c}
+.nhd-body{flex:1;min-height:0;overflow:auto}
+.nhd-headmain{padding-right:0}
+.nhd-note{flex:0 0 auto}
+[hidden]{display:none!important}
+#dlOverlay{z-index:2147483100}
+#dlDialog{max-height:calc(100vh - 40px)}
+.nhd-dl-path{word-break:break-all}
+.nhd-dl-mode{margin-top:8px;color:#b7b7c8;font-size:12px}
+.nhd-collectbar{display:flex;align-items:center;gap:9px;padding:10px 20px;background:#1b1b24;border-bottom:1px solid #2a2a35}
+.nhd-toolbar{display:flex;align-items:center;gap:9px;padding:10px 20px;background:#15151d;border-bottom:1px solid #2a2a35;flex-wrap:wrap}
+.nhd-jmbar{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid #2a2a35;background:#15151d}
+.nhd-jmbar[hidden]{display:none}
+.nhd-jmbar-label{color:#9a9ab0;font-size:12px;white-space:nowrap}
+.nhd-jmbar input{flex:1;max-width:360px;background:#101018;border:1px solid #33334a;color:#e6e6f0;border-radius:7px;padding:7px 10px;font:inherit;font-size:12px;outline:none}
+.nhd-collectbar .nhd-btn{height:32px;padding:0 16px;font-size:13px}
+.nhd-collect-state{display:inline-flex;align-items:center;gap:7px;margin-left:4px;font-size:12px;color:#b9b9c9}
+.nhd-collect-state[data-state="ok"]{color:#7ee2a8}
+.nhd-collect-state[data-state="error"]{color:#f07c8d}
+.nhd-collect-state .icon{width:16px;height:16px;display:inline-grid;place-items:center;font-weight:700;font-size:15px}
+.nhd-collect-spin{width:14px;height:14px;border-radius:50%;border:2px solid #3a3a48;border-top-color:#e0567a;display:inline-block;animation:nhd-collect-spin .7s linear infinite}
+.nhd-expired{padding:9px 20px;background:#2b2113;border-bottom:1px solid #574523;color:#f0c987;font-size:12px}
+.nhd-group-title{margin:20px 20px 0;padding:8px 0 6px;border-bottom:1px solid #343442;color:#fff;font-size:17px;font-weight:700;letter-spacing:.02em}
+.nhd-group-title small{margin-left:8px;color:#85859a;font-size:11px;font-weight:400}
+.nhd-magazine-link{color:#6ea8ff;text-decoration:none;border-bottom:1px solid rgba(110,168,255,.55);cursor:pointer}
+.nhd-magazine-link:hover{color:#9cc4ff}
+.nhd-magazine-bar{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid #2a2a35;background:#171720}
+.nhd-magazine-back{border:1px solid #3b3b4a;background:#22222c;color:#d7d7e2;border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit}
+.nhd-magazine-title{font-size:16px;font-weight:700;color:#fff}
+.nhd-magazine-sub{font-size:11px;color:#8b8b9f}
+.nhd-magazine-format{margin-left:auto;display:flex;align-items:center;gap:6px;color:#9b9bad;font-size:11px}
+.nhd-magazine-sources{display:flex;flex-wrap:wrap;gap:8px;padding:10px 20px;border-bottom:1px solid #242432;font-size:12px;color:#a9a9bb}
+.nhd-magazine-source{border:1px solid #333344;border-radius:7px;padding:3px 9px;background:#1b1b25}
+.nhd-magazine-source.ok{border-color:#2f5b43;background:#18271f;color:#8ce0ae}
+.nhd-magazine-source.empty{border-color:#3b3b4a;background:#20202a;color:#a5a5b5}
+.nhd-magazine-source.error{border-color:#63313b;background:#2a1a20;color:#f0a0aa}
+.nhd-magazine-source.loading{border-color:#4c4330;background:#29231a;color:#dfc27e}
+.nhd-magazine-group{padding:2px 0 4px}
+.nhd-magazine-group-head{display:flex;align-items:center;gap:10px;padding:8px 20px 4px;color:#cfcfe0;font-size:13px}
+.nhd-magazine-group-head b{font-size:14px}
+.nhd-magazine-group-head span{color:#8f8fa3;font-size:12px}
+.nhd-magazine-empty{padding:8px 20px 10px;color:#8b8b9f;font-size:12px}
+.nhd-magazine-state{padding:18px 20px;color:#b9b9c9}
+.nhd-collectbar.magazine-mode,.nhd-toolbar.magazine-mode,.nhd-note.magazine-mode{display:none}
+.nhd-source-notice.magazine-mode{display:none}
+.nhd-magbar{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid #2a2a35;background:#15151d}
+.nhd-magbar[hidden]{display:none}
+.nhd-magbar-label{color:#9a9ab0;font-size:12px;white-space:nowrap}
+.nhd-magbar input{flex:1;max-width:380px;background:#101018;border:1px solid #33334a;color:#e6e6f0;border-radius:7px;padding:7px 10px;font:inherit;font-size:12px;outline:none}
+.nhd-magbar input:focus{border-color:#5a5a7a}
+.nhd-magbar.magazine-mode{display:none}
+.nhd-source-notice{padding:9px 20px;background:#1b2430;border-bottom:1px solid #2d4462;color:#bfd3ef;font-size:12px}
+.nhd-source-notice[data-kind="error"]{background:#2b1a1d;border-bottom-color:#5a2a32;color:#f0a0aa}
+.nhd-source-line.source-hentaizap .nhd-source-dot{background:#6ea8ff}
+@keyframes nhd-collect-spin{to{transform:rotate(360deg)}}
+.nhd-more{position:relative;display:inline-block}
+.nhd-more-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #3a3a46;border-radius:10px;background:#1b1b24;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.nhd-more-menu[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="nhd-panel">
+  <div class="nhd-head">
+    <div class="nhd-cover-wrap">
+      <img id="cover" class="nhd-cover" alt="" onerror="this.style.visibility='hidden'">
+    </div>
+    <div class="nhd-headmain">
+      <div class="nhd-eyebrow" id="eyebrow">多源作品下载器 · 搜索源：ZERI</div>
+      <h2 class="nhd-title" id="title">等待浏览器数据…</h2>
+      <div class="nhd-jp" id="jp"></div>
+      <div class="nhd-meta" id="meta"></div>
+      <div class="nhd-source-line source-zeri" id="sourceLine"><span class="nhd-source-dot"></span><span id="sourceText">源：Zeri</span></div>
+    </div>
+  </div>
+
+  <div class="nhd-collectbar">
+    <button class="nhd-btn ghost" type="button" id="rescan">请求浏览器收集</button>
+    <button class="nhd-btn ghost" type="button" id="hydrate">继续补全</button>
+    <div class="nhd-more" id="moreWrap"><button class="nhd-btn ghost" type="button" id="moreBtn">更多 ▾</button><div class="nhd-more-menu" id="moreMenu" hidden><button class="nhd-btn ghost" type="button" id="diag">导出诊断</button><button class="nhd-btn ghost" type="button" id="deep">深度扫描</button><button class="nhd-btn ghost" type="button" id="fresh">强制重扫</button><button class="nhd-btn ghost" type="button" id="loadAuthor">加载同作者</button><button class="nhd-btn ghost" type="button" id="clear" title="清空浏览器详情缓存，不会清空扫描结果">清空详情缓存</button></div></div>
+    <span class="nhd-collect-state" id="collectState" hidden></span>
+  </div>
+
+  <div class="nhd-magbar" id="magBar" hidden>
+    <span class="nhd-magbar-label">杂志检索</span>
+    <input id="magInput" type="text" placeholder="期号（如 COMIC BAVEL 2026-10）或 HentaiZap 链接/ID">
+    <button class="nhd-btn primary small" type="button" id="magSearchBtn">搜索</button>
+    <button class="nhd-btn ghost small" type="button" id="magBarClose">关闭</button>
+  </div>
+
+  <div class="nhd-jmbar" id="jmBar" hidden>
+    <span class="nhd-jmbar-label">JM 直达</span>
+    <input id="jmInput" type="text" placeholder="JM号 / 18comic 链接" />
+    <button class="nhd-btn primary small" type="button" id="jmOpen">打开</button>
+    <button class="nhd-btn ghost small" type="button" id="jmBarClose">关闭</button>
+  </div>
+
+  <div class="nhd-toolbar">
+    <select class="nhd-select" id="source">
+      <option value="nhentai">nhentai 源</option>
+      <option value="hanimeone">hanimeone 源</option>
+      <option value="zeri">zeri 源</option>
+    </select>
+    <div class="nhd-dir">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+      <span>下载目录：</span><b id="rootLabel">未设置</b>
+    </div>
+    <button class="nhd-btn ghost small" type="button" id="pick">更改目录</button>
+    <select class="nhd-select" id="format"><option value="official" id="formatOfficial">官方 CBZ</option><option value="zip">ZIP</option><option value="cbz">CBZ（推荐）</option></select>
+    <button class="nhd-btn ghost small" type="button" id="jmMenu" title="输入 JM 号或 18comic 链接直达">JM 直达</button>
+    <button class="nhd-btn ghost small" type="button" id="magOpen" title="按期号或 HentaiZap 链接搜索杂志">杂志检索</button>
+  </div>
+
+  <div class="nhd-note" id="note" hidden>Zeri 源自动匹配翻译、同系列与未修正；结果可能不完整，请核对标题。</div>
+  <div class="nhd-expired" id="expiredNotice" hidden></div>
+  <div class="nhd-source-notice" id="sourceNotice" hidden></div>
+  <div class="nhd-body" id="body">
+    <div class="nhd-empty">打开作品页，点击网页上的「下载」按钮，数据会发送到这里。</div>
+  </div>
+  <div class="nhd-foot">
+    <span>保存结构：<code>作者 / 日文标题 / 英文标题.cbz</code></span>
+    <span title="中文 → 日文 → 页数 → 未修正">排序：中文优先</span>
+    <span id="scriptVersion"></span>
+    <span id="status">等待浏览器数据</span>
+  </div>
+</div>
+
+<div id="dlOverlay" class="nhd-backdrop" hidden>
+  <div id="dlDialog" class="nhd-dialog nhd-download-dialog nhd-download-window">
+    <div class="nhd-dl-panel" id="dlContent"></div>
+  </div>
+</div>
+
+<script>
+const state={current:null,sections:[],all:new Map(),magazineAll:new Map(),dl:null,dataSource:null,pendingSource:null,magazine:null};
+const $=id=>document.getElementById(id);
+const bridge=window.chrome&&window.chrome.webview;
+function nhdEnsureRailStyle(){
+  if(document.getElementById('nhd-rail-style')) return;
+  const style=document.createElement('style');
+  style.id='nhd-rail-style';
+  style.textContent='.nhd-rail{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:7px;align-items:center;padding:4px 0}.nhd-rail::before{content:\'\';position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:rgba(255,255,255,.22);transform:translateX(-50%)}.nhd-rail-dot{position:relative;z-index:1;width:9px;height:9px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,180,205,.4);cursor:pointer;transition:all .15s}.nhd-rail-dot.is-active{background:#ff7b9d;border-color:#fff;box-shadow:0 0 0 3px rgba(255,123,157,.28);transform:scale(1.2)}.nhd-rail-dot:hover{background:#ff8fb1;border-color:#fff;transform:scale(1.25)}.nhd-rail-label{position:absolute;right:20px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;color:#fff;background:rgba(24,18,32,.96);border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:3px 8px;opacity:0;pointer-events:none;transition:opacity .12s}.nhd-rail-dot:hover .nhd-rail-label{opacity:1}';
+  document.head.appendChild(style);
+}
+window.nhdJump=function(id){const target=document.getElementById(id);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});};
+let nhdRailTicking=false;
+function nhdRailSpy(){
+  if(nhdRailTicking)return;
+  nhdRailTicking=true;
+  window.requestAnimationFrame(()=>{
+    nhdRailTicking=false;
+    const dots=[...document.querySelectorAll('.nhd-rail-dot')];
+    if(!dots.length)return;
+    const sections=[...document.querySelectorAll('[id^="sec-"]')];
+    if(!sections.length)return;
+    let activeId='';
+    for(const sec of sections){
+      if(sec.getBoundingClientRect().top<=130)activeId=sec.id;
+    }
+    if(!activeId)activeId=sections[0].id;
+    for(const dot of dots)dot.classList.toggle('is-active',dot.getAttribute('data-target')===activeId);
+  });
+}
+function nhdInitRailSpy(){
+  const scroller=document.querySelector('.nhd-body');
+  if(scroller&&!scroller.__nhdSpyBound){
+    scroller.__nhdSpyBound=true;
+    scroller.addEventListener('scroll',nhdRailSpy,{passive:true});
+  }
+  if(!window.__nhdRailSpyBound){
+    window.__nhdRailSpyBound=true;
+    window.addEventListener('resize',nhdRailSpy,{passive:true});
+  }
+  nhdRailSpy();
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const LANGS={chinese:'中文',japanese:'日文',english:'英文',korean:'韩文',spanish:'西班牙文',french:'法文',german:'德文',portuguese:'葡萄牙文',russian:'俄文',italian:'意大利文',vietnamese:'越南文',thai:'泰文',indonesian:'印尼文',polish:'波兰文',turkish:'土耳其文',dutch:'荷兰文',hungarian:'匈牙利文',czech:'捷克文',ukrainian:'乌克兰文',arabic:'阿拉伯文'};
+const SOURCE={nhentai:'nhentai',hanimeone:'HanimeOne',zeri:'Zeri',hentaizap:'HentaiZap'};
+function sourceName(g){return SOURCE[g?.source||'nhentai']||g?.source||'nhentai'}
+function jmCoverFix(url){
+  // Some old 18comic covers return 200 with an empty body on the
+  // cdn-msp3.18comic.vip host; the jmdanjonproxy image hosts serve them.
+  if(!url) return url;
+  const text=String(url);
+  if(/cdn-msp3\.18comic\.vip/i.test(text)){
+    return text.replace(/cdn-msp3\.18comic\.vip/gi,'cdn-msp.jmdanjonproxy.vip');
+  }
+  return text;
+}
+function coverSrc(url){return url?('http://127.0.0.1:8790/api/image?url='+encodeURIComponent(jmCoverFix(url))):''}
+function langName(c){return LANGS[c]||c}
+function needsHydration(g){
+  if(!g||g.id==null||g.source!=='nhentai')return false;
+  if((g.artists||[]).some(Boolean))return false;
+  if((g.tags||[]).some(t=>t&&(t.type==='artist'||t.type==='group')))return false;
+  if((g.tags||[]).length>0)return false;
+  return true;
+}
+function unlabeledAuthor(g){
+  if(!g||g.id==null||g.source!=='nhentai')return false;
+  if((g.artists||[]).some(Boolean))return false;
+  if((g.tags||[]).some(t=>t&&(t.type==='artist'||t.type==='group')))return false;
+  return (g.tags||[]).length>0;
+}
+function hintCompactTitle(value){
+  const stripped=String(value||'').replace(/\[[^\]]*\]/g,' ').replace(/[（(][^）)]*[）)]/g,' ');
+  return stripped.replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+}
+function hintCreatorKeys(g){
+  const names=(g&&g.artists)||[];
+  const groups=((g&&g.tags)||[]).filter(t=>t&&t.type==='group').map(t=>t.name);
+  return [...names,...groups].map(v=>String(v||'').trim().toLowerCase()).filter(Boolean);
+}
+function looksLikeSameWorkVariant(g,current){
+  if(!g||!current) return false;
+  if(String(g.id)===String(current.id)) return false;
+  const gc=hintCreatorKeys(g), cc=hintCreatorKeys(current);
+  const sameCreator=cc.some(a=>gc.some(b=>a===b||a.includes(b)||b.includes(a)));
+  if(!sameCreator) return false;
+  const gp=Number(g.pages)||0, cp=Number(current.pages)||0;
+  if(!gp||!cp) return false;
+  const ratio=gp/cp;
+  if(ratio<0.85||ratio>1.15) return false;
+  const pairs=[['japaneseTitle'],['englishTitle'],['japaneseTitle','englishTitle'],['englishTitle','japaneseTitle']];
+  for(const [fieldA,fieldB] of pairs){
+    const a=hintCompactTitle(current[fieldA]||'');
+    const b=hintCompactTitle(g[fieldB||fieldA]||'');
+    if(a.length<12||b.length<12) continue;
+    const shorter=a.length<=b.length?a:b;
+    const longer=a.length<=b.length?b:a;
+    if(shorter.length/longer.length<0.5) continue;
+    if(longer.includes(shorter)) return true;
+  }
+  return false;
+}
+function diagSectionItems(title){
+  return (state.sections||[]).filter(s=>s.title===title).reduce((out,s)=>out.concat(s.items||[]),[]);
+}
+function diagBuckets(){
+  return {
+    translations:diagSectionItems('其他版本 / 翻译'),
+    compilations:diagSectionItems('合集 / 合订本'),
+    series:diagSectionItems('同系列作品'),
+    related:diagSectionItems('相关作品').concat(diagSectionItems('nhentai 关联')),
+    sameAuthor:diagSectionItems('同作者相关作品'),
+    titleOnly:diagSectionItems('可能感兴趣'),
+    magazineIssues:diagSectionItems('同杂志期号'),
+    authorMagazineIssues:diagSectionItems('同作者杂志期号'),
+  };
+}
+function buildDiagnosticsPayload(){
+  const stale=window.__nhdLastPayload||null;
+  const all=state.all instanceof Map?[...state.all.values()]:[];
+  return {
+    ...(stale||{}),
+    __diagnostic:{
+      exportedAt:new Date().toISOString(),
+      note:'top-level = last browser payload (may be stale); live = current desktop UI state (authoritative)',
+      payloadStale:true,
+      payloadSeq:Number(stale&&stale.seq)||0,
+      uiLastSeq:Number(state.lastPayloadSeq)||0,
+      liveGalleryCount:all.length,
+      root:state.root||'',
+    },
+    live:{
+      source:state.dataSource||(stale&&stale.source)||'',
+      current:state.current||null,
+      magazine:state.magazine||null,
+      sections:(state.sections||[]).map(s=>({title:s.title,group:!!s.group,items:s.items||[]})),
+      buckets:diagBuckets(),
+      all,
+    },
+  };
+}
+
+const LANGUAGE_PLACEHOLDERS=new Set(['unknown','other','mixed','translated','raw','textless']);
+function langIsReal(l){return !!l&&!LANGUAGE_PLACEHOLDERS.has(String(l).toLowerCase());}
+
+function duplicateUploadKey(g){
+  if(!g) return '';
+  const title=String(g.englishTitle||g.japaneseTitle||'').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+  const pages=Number(g.pages)||0;
+  if(!title||!pages) return '';
+  const langs=(g.languages||[]).filter(langIsReal).slice().sort().join(',');
+  return title+'|'+langs+'|'+pages;
+}
+
+function chips(g,isCurrent){
+  const out=[];
+  if(isCurrent) out.push('<span class="nhd-chip current">当前页面</span>');
+  for(const l of g.languages||[]) if(langIsReal(l)) out.push(`<span class="nhd-chip ${l==='chinese'?'lang-zh':l==='japanese'?'lang-ja':''}">${esc(langName(l))}</span>`);
+  if(g.pages>0) out.push(`<span class="nhd-chip">${g.pages} 页</span>`);
+  if(g.relatedFallback) out.push('<span class="nhd-chip">nhentai 关联</span>');
+  if(g.lightweight) out.push('<span class="nhd-chip">轻量结果</span>');
+  if(needsHydration(g)) out.push('<span class="nhd-chip">详情未补全</span>');
+  else if(unlabeledAuthor(g)) out.push('<span class="nhd-chip">无作者标签</span>');
+  if(!(g.languages||[]).some(langIsReal)) out.push('<span class="nhd-chip">标签待补全</span>');
+  if(g.uncensored) out.push('<span class="nhd-chip uncensored">未修正</span>');
+  if(g.hydrateUnavailable) out.push('<span class="nhd-chip">详情不可用</span>');
+  if(g.__sameWorkVariant) out.push('<span class="nhd-chip">疑似同作品语言版</span>');
+  if(g.__dupUpload) out.push('<span class="nhd-chip">疑似重复上传</span>');
+  if(g.relatedSource) out.push('<span class="nhd-chip">nhentai 推荐</span>');
+  return out.join('');
+}
+function sourceLine(g,isCurrent){
+  const src=g?.source||'nhentai';
+  return `<div class="nhd-source-line source-${esc(src)}"><span class="nhd-source-dot"></span><span>源：${esc(sourceName(g))}</span></div>`;
+}
+function artistLine(g){
+  const names=(g.artists||[]).filter(Boolean);
+  if(!names.length){
+    const groups=[];
+    const seenGroups=new Set();
+    for(const tag of (g.tags||[])){
+      if(!tag||tag.type!=='group'||!tag.name)continue;
+      const key=String(tag.id||tag.slug||tag.name);
+      if(seenGroups.has(key))continue;
+      seenGroups.add(key);
+      let href='';
+      if(/^https?:\/\//i.test(tag.url||'')) href=tag.url;
+      else if(g.source==='nhentai'&&tag.slug) href=`https://nhentai.net/group/${encodeURIComponent(tag.slug)}/`;
+      else if(g.source==='zeri') href=`https://zeri-m.monster/index.php?route=comic/list&search_key=${encodeURIComponent(tag.name)}&category_id=0&only_favorite=0`;
+      groups.push({name:tag.name,href});
+    }
+    if(groups.length){
+      const links=groups.map(item=>item.href
+        ? `<a class="nhd-artist-link" href="${esc(item.href)}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>`
+        : esc(item.name)).join(' / ');
+      return `<div class="nhd-artists">社团：${links}</div>`;
+    }
+    if(g.inferredCreator&&!names.length){
+      const source=g.inferredCreatorSource||g.titleCreator||'';
+      return `<div class="nhd-artists">作者：<span class="nhd-artist-link" title="${esc('该作品没有 artist 标签，作者由标题署名「'+source+'」推断，仅供分类参考')}">${esc(g.inferredCreator)}（推断）</span></div>`;
+    }
+    if(g.titleCreator){
+      return `<div class="nhd-artists">作者：未知<span class="nhd-chip">标题署名：${esc(g.titleCreator)}</span></div>`;
+    }
+    return '<div class="nhd-artists">作者：未知</div>';
+  }
+  const guess=g.artistGuessed?'<span class="nhd-chip">作者未知</span>':'';
+  return `<div class="nhd-artists">${names.map(n=>`<a class="nhd-artist-link" href="${esc(g.source==='zeri'?`https://zeri-m.monster/index.php?route=comic/list&search_key=${encodeURIComponent(n)}&category_id=0&only_favorite=0`:`${g.url||'#'}`)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`).join(' / ')}${guess}</div>`;
+}
+function card(g,isCurrent){
+  const href=g.url||'#';
+  const cover=jmCoverFix(g.thumbUrl||g.coverUrl||(g.media_id?`https://t.nhentai.net/galleries/${g.media_id}/thumb.webp`:''));
+  const altCover='';
+  const canDownload=g.pageUrls&&g.pageUrls.length&&g.pages>0;
+  const isHentaiZap=g.source==='hentaizap';
+  // 18comic images are scrambled and decoded in the browser userscript; the
+  // desktop downloader must not fetch the raw pages.
+  const browserOnly=g.source==='18comic';
+  const chooseOfficial=isHentaiZap||(!!state.magazine&&g.source==='nhentai');
+  // Only nhentai/HentaiZap have an "official CBZ" endpoint; Zeri/HanimeOne are
+  // local-only and must not fall back to the global "official" format.
+  const localOnly=g.source==='zeri'||g.source==='hanimeone';
+  const action=browserOnly
+    ? `<a class="nhd-btn ghost small" href="${esc((href||'').replace(/#.*$/,'')+'#nhd-open')}" target="_blank" rel="noopener noreferrer" title="打开 18comic 页面后会自动弹出下载面板，再点卡片里的下载"><span>打开页面下载</span></a>`
+    : canDownload
+    ? chooseOfficial
+      ? `<button class="nhd-btn primary small nhd-dl" data-download="${esc(g.id)}" data-source="${esc(g.source||'nhentai')}" data-mode="official" type="button"><span>官方 CBZ</span></button><button class="nhd-btn ghost small nhd-dl" data-download="${esc(g.id)}" data-source="${esc(g.source||'nhentai')}" data-mode="local" type="button"><span>本地 CBZ</span></button>`
+      : `<button class="nhd-btn primary small nhd-dl" data-download="${esc(g.id)}" data-source="${esc(g.source||'')}"${localOnly?' data-mode="local"':''} type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.5"></path></svg><span>下载</span></button>`
+    : g.lightweight
+      ? `<button class="nhd-btn ghost small" data-hydrate="${esc(g.id)}" type="button"><span>补全并下载</span></button>`
+      : `<a class="nhd-btn ghost small" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span>打开</span></a>`;
+  return `<article class="nhd-card${isCurrent?' is-current':''}" data-id="${esc(g.id)}">
+    <a class="nhd-thumb" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${cover?`<img loading="lazy" src="${esc(coverSrc(cover))}" data-proxy="${esc(coverSrc(cover))}" data-direct="${esc(cover)}" data-altproxy="${esc(altCover?coverSrc(altCover):'')}" alt="" onload="this.dataset.failed='0'" onerror="var i=this;if(!i.dataset.stage){i.dataset.stage='1';setTimeout(function(){i.src=i.dataset.direct},600)}else if(i.dataset.stage==='1'){i.dataset.stage='2';setTimeout(function(){i.src=i.dataset.proxy+'&r='+Date.now()},1500)}else{i.style.visibility='hidden';i.dataset.failed='1';if(!i.dataset.finalRetry){i.dataset.finalRetry='1';setTimeout(function(){i.style.visibility='';i.src=i.dataset.proxy+'&r='+Date.now()},8000)}}">`:'<span class="nhd-thumb-empty"></span>'}</a>
+    <div class="nhd-cardmain">
+      <a class="nhd-cardtitle" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(g.englishTitle||g.japaneseTitle||('gallery-'+g.id))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"></path></svg></a>
+      ${g.japaneseTitle?`<div class="nhd-cardjp">${esc(g.japaneseTitle)}</div>`:''}
+      ${g.compilationIncomplete?'<div class="nhd-cardjp">残缺合集 / Incomplete</div>':''}
+      ${state.magazine?'':g.source==='hentaizap'?'':artistLine(g)}
+      <div class="nhd-chips">${chips(g,isCurrent)}</div>
+      ${sourceLine(g,isCurrent)}
+    </div>
+    <div class="nhd-cardactions">${action}</div>
+  </article>`;
+}
+function variantsHTML(g){
+  const list=g.seriesVariants||[];
+  if(!list.length) return '';
+  return `<details class="nhd-variants" style="margin:-4px 0 12px 26px"><summary style="cursor:pointer;color:#ff9ec0;font-size:12.5px;font-weight:600;padding:6px 0 2px;list-style:revert">＋${list.length} 个语言版本（点击展开）</summary><div class="nhd-list">${list.map(v=>card(v,false)).join('')}</div></details>`;
+}
+function section(title,items,options){
+  if(!items.length&&!options.showEmpty) return '';
+  if(options.collapsed&&items.length){
+    const body=items.map(g=>card(g,String(g.id)===String(state.current?.id))+variantsHTML(g)).join('');
+    return `<details class="nhd-collapsed" id="${esc(options.secId||'')}" style="margin:10px 0"><summary style="cursor:pointer;color:#ffb3c7;font-size:13px;font-weight:600;padding:8px 0">${esc(title)}（${esc(options.countText||items.length+' 部')}，点击展开）</summary>${options.hint?`<div class="nhd-hint">${esc(options.hint)}</div>`:''}<div class="nhd-list">${body}</div></details>`;
+  }
+  const limit=Number(options.visibleCount)||items.length;
+  const visibleItems=items.slice(0,limit);
+  const restItems=items.slice(limit);
+  const renderCard=g=>card(g,String(g.id)===String(state.current?.id))+variantsHTML(g);
+  const restHtml=restItems.length?`<details class="nhd-collapsed" style="margin:8px 0"><summary style="cursor:pointer;color:#ffb3c7;font-size:13px;font-weight:600;padding:8px 0">还有 ${restItems.length} 部（点击展开）</summary><div class="nhd-list">${restItems.map(renderCard).join('')}</div></details>`:'';
+  return `<section class="nhd-section" id="${esc(options.secId||'')}"><div class="nhd-section-head"><h3>${esc(title)}</h3><span class="nhd-count">${options.countText||items.length}</span></div>${options.hint?`<div class="nhd-hint">${esc(options.hint)}</div>`:''}${items.length?`<div class="nhd-list">${visibleItems.map(renderCard).join('')}</div>${restHtml}`:'<div class="nhd-empty">无</div>'}</section>`;
+}
+function titleHTML(g){
+  const text=g?(g.englishTitle||g.japaneseTitle||'未命名'):'等待浏览器数据…';
+  const issue=state.magazineIssue?.display||'';
+  if(!issue) return esc(text);
+  const escaped=esc(text);
+  const issueEsc=esc(issue);
+  const link=`<a href="#" class="nhd-magazine-link" data-magazine="${encodeURIComponent(issue)}">${issueEsc}</a>`;
+  return escaped.includes(issueEsc)?escaped.replace(issueEsc,link):escaped;
+}
+function renderHeader(){
+  const g=state.current;
+  document.querySelector('.nhd-collectbar')?.classList.remove('magazine-mode');
+  document.querySelector('.nhd-toolbar')?.classList.remove('magazine-mode');
+  document.querySelector('.nhd-note')?.classList.remove('magazine-mode');
+  document.querySelector('.nhd-source-notice')?.classList.remove('magazine-mode');
+  document.querySelector('.nhd-magbar')?.classList.remove('magazine-mode');
+  $('eyebrow').textContent='多源作品下载器';
+  $('title').innerHTML=titleHTML(g);
+  document.querySelectorAll('.nhd-magazine-link').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      openMagazine(decodeURIComponent(a.getAttribute('data-magazine')||''));
+    });
+  });
+  $('jp').textContent=g?(g.japaneseTitle||''):'';
+  $('cover').src=g?coverSrc(g.thumbUrl||g.coverUrl||''):'';
+  $('cover').style.visibility=g&&(g.coverUrl||g.thumbUrl)?'visible':'hidden';
+  $('meta').innerHTML=g?chips(g,false):'';
+  const src=g?.source||$('source').value||'nhentai';
+  $('sourceLine').className=`nhd-source-line source-${src}`;
+  $('sourceText').textContent=`源：${sourceName({source:src})}`;
+  const note=$('note');
+  if(note){
+    const showNote=src!=='nhentai';
+    note.hidden=!showNote;
+    if(showNote) note.textContent=`${sourceName({source:$('source').value})} 源自动匹配翻译、同系列与未修正；结果可能不完整，请核对标题。`;
+  }
+  const rootName=(state.root||'').split(/[\\/]/).filter(Boolean).pop()||'未设置';
+  $('rootLabel').textContent=rootName;
+  $('rootLabel').title=state.root||'';
+}
+function sortByRelevance(list){
+  return list.slice().sort((a,b)=>(Number(b.similarity)||0)-(Number(a.similarity)||0)||(b.pages||0)-(a.pages||0));
+}
+function normWorkKey(g){
+  if(g&&g.seriesPart)return 'series:'+String(g.seriesBaseKey||'')+':'+String(g.seriesPart);
+  const text=String(g&&(g.japaneseTitle||g.englishTitle||(g.title&&g.title.pretty))||'').toLowerCase();
+  return text.replace(/\[[^\]]*\]/g,' ').replace(/[\(\（][^\)\）]*[\)\）]/g,' ')
+    .replace(/\s*[~～].*$/,'').replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]/g,'');
+}
+function workLangRank(g){
+  const langs=(g&&g.languages)||[];
+  if(langs.includes('chinese'))return 0;
+  if(langs.includes('japanese'))return 1;
+  if(langs.includes('english'))return 2;
+  return 3;
+}
+function groupWorkVariants(list){
+  const groups=new Map();
+  for(const g of list||[]){
+    const key=normWorkKey(g)||('id:'+g.id);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(g);
+  }
+  const out=[];
+  for(const group of groups.values()){
+    if(group.length===1){out.push(group[0]);continue;}
+    group.sort((a,b)=>workLangRank(a)-workLangRank(b)||(Number(b.pages)||0)-(Number(a.pages)||0));
+    const rep=group[0];
+    const existing=Array.isArray(rep.seriesVariants)?rep.seriesVariants:[];
+    out.push({...rep,seriesVariants:[...existing,...group.slice(1)]});
+  }
+  return out;
+}
+function sortTranslations(list){
+  const rank=g=>{
+    const langs=g.languages||[];
+    if(langs.includes('chinese'))return 0;
+    if(langs.includes('japanese'))return 1;
+    if(langs.includes('english'))return 2;
+    return langs.length?3:4;
+  };
+  return list.slice().sort((a,b)=>rank(a)-rank(b)||(b.pages||0)-(a.pages||0)||(a.uncensored? -1:1)-(b.uncensored?-1:1));
+}
+function openMagazine(issue){
+  if(!bridge||!issue)return;
+  state.magazineScroll=$('body').scrollTop;
+  state.magazineAll=new Map();
+  state.magazine={issue,status:'loading',results:[],sources:[],error:''};
+  render();
+  bridge.postMessage({type:'magazine-search',issue,gallery:state.current});
+}
+function closeMagazine(){
+  state.magazine=null;
+  render();
+  requestAnimationFrame(()=>{ $('body').scrollTop=state.magazineScroll||0; });
+}
+window.applyMagazineResults=function(data){
+  if(!state.magazine)return;
+  if(data?.issue&&data.issue!==state.magazine.issue)return;
+  if(data?.error){
+    state.magazine.status='error';
+    state.magazine.error=data.error;
+    window.setStatus('杂志搜索失败：'+data.error);
+  }else{
+    state.magazine.status='done';
+    state.magazine.partial=!!data?.partial;
+    state.magazine.sources=Array.isArray(data?.sources)?data.sources:[];
+    const sourceOrder=['nhentai','hentaizap','zeri'];
+    const grouped=[];
+    for(const source of sourceOrder){
+      grouped.push(...sortTranslations((data?.results||[]).filter(g=>(g.source||'hentaizap')===source)));
+    }
+    for(const source of new Set((data?.results||[]).map(g=>g.source||'hentaizap'))){
+      if(!sourceOrder.includes(source)) grouped.push(...sortTranslations((data?.results||[]).filter(g=>(g.source||'hentaizap')===source)));
+    }
+    state.magazine.results=grouped;
+    state.magazineAll=new Map();
+    for(const gallery of state.magazine.results){
+      state.magazineAll.set((gallery.source||'hentaizap')+':'+String(gallery.id),gallery);
+    }
+    const failed=(state.magazine.sources||[]).filter(s=>s.status==='error');
+    const loading=(state.magazine.sources||[]).filter(s=>s.status==='loading');
+    window.setStatus(
+      state.magazine.results.length
+        ? '杂志搜索'+(loading.length?'（后台补全中）':'完成')+'：'+state.magazine.results.length+' 个结果'+(failed.length?' · '+failed.length+' 个源失败':'')
+        : '没有找到该杂志期号'
+    );
+  }
+  render();
+};
+function renderMagazine(){
+  const m=state.magazine;
+  const notice=$('sourceNotice');
+  if(notice){notice.hidden=true;notice.textContent='';notice.classList.add('magazine-mode');}
+  document.querySelector('.nhd-magbar')?.classList.add('magazine-mode');
+  document.querySelector('.nhd-collectbar')?.classList.add('magazine-mode');
+  document.querySelector('.nhd-toolbar')?.classList.add('magazine-mode');
+  document.querySelector('.nhd-note')?.classList.add('magazine-mode');
+  $('eyebrow').textContent='杂志检索 · 多源';
+  $('title').textContent='杂志：'+m.issue;
+  $('jp').textContent='只显示该杂志期号本身，不列出杂志内作品';
+  $('meta').innerHTML='';
+  $('cover').style.visibility='hidden';
+  $('sourceLine').className='nhd-source-line source-hentaizap';
+  $('sourceText').textContent='源：nhentai · HentaiZap · Zeri';
+  $('note').textContent='多源搜索同一期号；失败源会单独提示，不影响其他来源结果。';
+  const parts=[];
+  parts.push(`<div class="nhd-magazine-bar"><button class="nhd-magazine-back" id="magBack">← 返回原作品</button><button class="nhd-magazine-back" id="magRetry">重新搜索</button><div><div class="nhd-magazine-title">${esc(m.issue)}</div><div class="nhd-magazine-sub">多源 · 同一期号直接显示</div></div><div class="nhd-magazine-format"><span>本地格式</span><select class="nhd-select" id="magFormat"><option value="cbz">CBZ</option><option value="zip">ZIP</option></select></div></div>`);
+  if(m.status==='loading') parts.push('<div class="nhd-magazine-state">正在搜索 nhentai / HentaiZap / Zeri 杂志页…</div>');
+  else if(m.status==='error') parts.push(`<div class="nhd-magazine-state">搜索失败：${esc(m.error||'未知错误')}</div>`);
+  else {
+    const sources=(m.sources||[]);
+    if(sources.length) parts.push(`<div class="nhd-magazine-sources">${sources.map(s=>`<span class="nhd-magazine-source ${esc(s.status||'')}" title="${esc(s.error||'')}">${esc(s.label||s.source)} · ${s.status==='error'?'失败':s.status==='empty'?'无结果':s.status==='loading'?'补全中':`${s.count||0} 个`}${s.status==='error'&&s.error?`：${esc(s.error)}`:''}</span>`).join('')}</div>`);
+    if(!m.results.length) {
+      const failed=(m.sources||[]).filter(s=>s.status==='error');
+      parts.push(`<div class="nhd-magazine-state">没有找到该杂志期号${failed.length?'；'+failed.map(s=>`${s.label||s.source}：${s.error||'请求失败'}`).join('；'):''}。</div>`);
+    }
+    else {
+      if(m.results.some(g=>g.fallback)) parts.push('<div class="nhd-magazine-state">没有完全匹配的期号，以下为可能相关的杂志合集，请核对期号。</div>');
+      const sourceOrder=['nhentai','hentaizap','zeri'];
+      const labels={nhentai:'nhentai',hentaizap:'HentaiZap',zeri:'Zeri'};
+      const stateFor=(source)=>(m.sources||[]).find(s=>s.source===source)||{};
+      const appendGroup=(source)=>{
+        const items=m.results.filter(g=>(g.source||'hentaizap')===source);
+        const st=stateFor(source);
+        const status=st.status==='error'?`失败${st.error?'：'+esc(st.error):''}`:st.status==='loading'?'补全中':st.status==='empty'?'无结果':`${items.length} 个`;
+        if(!items.length&&!st.status) return;
+        parts.push(`<div class="nhd-magazine-group"><div class="nhd-magazine-group-head"><b>${esc(labels[source]||source)}</b><span>${status}</span></div>${items.length?`<div class="nhd-list">${items.map(g=>card(g,false)).join('')}</div>`:`<div class="nhd-magazine-empty">${st.status==='error'?'请求失败，未返回结果':st.status==='loading'?'正在后台补全…':'该源没有结果'}</div>`}</div>`);
+      };
+      sourceOrder.forEach(appendGroup);
+      const extra=[...new Set(m.results.map(g=>g.source||'hentaizap'))].filter(s=>!sourceOrder.includes(s));
+      extra.forEach(appendGroup);
+    }
+  }
+  $('body').innerHTML=parts.join('');
+  const back=$('magBack');
+  if(back)back.onclick=closeMagazine;
+  const magRetry=$('magRetry');
+  if(magRetry)magRetry.onclick=()=>openMagazine(m.issue);
+  const magFormat=$('magFormat');
+  if(magFormat){
+    const syncLabels=()=>{
+      const fmt=$('format').value==='zip'?'ZIP':'CBZ';
+      document.querySelectorAll('[data-download][data-mode="local"] span').forEach(span=>{
+        span.textContent='本地 '+fmt;
+      });
+    };
+    magFormat.value=$('format').value==='zip'?'zip':'cbz';
+    magFormat.onchange=()=>{
+      $('format').value=magFormat.value;
+      magFormat.value=$('format').value==='zip'?'zip':'cbz';
+      syncLabels();
+    };
+    syncLabels();
+  }
+  bindCardActions();
+
+}
+function bindCardActions(){
+  $('body').querySelectorAll('[data-download]').forEach(btn=>{
+    if(btn.__bound) return; btn.__bound=true;
+    btn.addEventListener('click',()=>sendDownload(btn.getAttribute('data-download'),btn));
+  });
+  $('body').querySelectorAll('[data-hydrate]').forEach(btn=>{
+    if(btn.__bound) return; btn.__bound=true;
+    btn.addEventListener('click',()=>requestHydrate(btn.getAttribute('data-hydrate'),btn));
+  });
+}
+function render(){
+  if(state.magazine){ renderMagazine(); return; }
+  renderHeader();
+  const g=state.current;
+  const parts=[];
+  for(const [secIndex,s] of state.sections.entries()){
+    const secId='sec-'+secIndex;
+    if(s.group){
+      if(!s.items||!s.items.length) continue;
+      const groupNote=s.items?`<small>${esc(s.countText||s.items.length+' 个')}</small>`:'<small>高相关 / 低相关</small>';
+      parts.push(`<div class="nhd-group-title" id="${secId}">${esc(s.title)}${groupNote}</div>`);
+      if(s.hint) parts.push(`<div class="nhd-hint">${esc(s.hint)}</div>`);
+      const visibleCount=Number(s.visibleCount)||s.items.length;
+      const visibleItems=(s.items||[]).slice(0,visibleCount);
+      const restItems=(s.items||[]).slice(visibleCount);
+      if(visibleItems.length) parts.push(`<div class="nhd-list">${visibleItems.map(g=>card(g,String(g.id)===String(state.current?.id))+variantsHTML(g)).join('')}</div>`);
+      if(restItems.length) parts.push(`<details class="nhd-collapsed" style="margin:8px 0"><summary style="cursor:pointer;color:#ffb3c7;font-size:13px;font-weight:600;padding:8px 0">还有 ${restItems.length} 条（点击展开）</summary><div class="nhd-list">${restItems.map(g=>card(g,String(g.id)===String(state.current?.id))+variantsHTML(g)).join('')}</div></details>`);
+      if(!s.items||!s.items.length) { if(s.showEmpty) parts.push('<div class="nhd-empty">无</div>'); }
+    } else {
+      parts.push(section(s.title,s.items,{hint:s.hint,showEmpty:s.showEmpty,countText:s.countText,collapsed:s.collapsed,secId:secId}));
+    }
+  }
+  const navSections=state.sections.map((s,i)=>({id:'sec-'+i,title:s.title})).filter((item,i)=>((state.sections[i].items||[]).length>0)||state.sections[i].showEmpty);
+  if(navSections.length>1){
+    nhdEnsureRailStyle();
+    parts.push('<nav class="nhd-rail" aria-label="分类导航">'+navSections.map(n=>'<button type="button" class="nhd-rail-dot" data-target="'+n.id+'" onclick="window.nhdJump&&window.nhdJump(\''+n.id+'\')"><span class="nhd-rail-label">'+esc(n.title)+'</span></button>').join('')+'</nav>');
+    $('body').style.paddingRight='30px';
+  }else{
+    $('body').style.paddingRight='';
+  }
+  $('body').innerHTML=parts.join('')+((!g&&!parts.length)?'<div class="nhd-empty">等待浏览器发送作品数据…</div>':'');
+  bindCardActions();
+  if(typeof nhdInitRailSpy==='function')nhdInitRailSpy();
+}
+function requestHydrate(id,btn){
+  const g=state.all.get(String(id));
+  if(!g||!bridge)return;
+  if(!state.hydrating) state.hydrating=new Map();
+  if(state.hydrating.has(String(id)))return;
+  const timer=setTimeout(()=>{
+    state.hydrating.delete(String(id));
+    if(btn){btn.disabled=false;btn.textContent='补全超时，重试';}
+  },25000);
+  state.hydrating.set(String(id),timer);
+  btn.disabled=true;
+  btn.textContent='补全中…';
+  bridge.postMessage({type:'hydrate-gallery',gallery:g});
+}
+window.applyHydratedGallery=function(data){
+  if(!data)return;
+  const id=String(data.id||data.gallery?.id||'');
+  const g=state.all.get(id);
+  if(!g){
+    if(data.error){window.setStatus('解析失败：'+data.error);return;}
+    if(!data.gallery)return;
+    const gallery=data.gallery;
+    state.current=gallery;
+    state.magazine=null;
+    state.all=new Map([[id,gallery]]);
+    state.sections=[{title:'当前作品',items:[gallery],hint:'来自 HentaiZap 链接'}];
+    window.setStatus('已加载 HentaiZap 作品：'+(gallery.englishTitle||gallery.japaneseTitle||id));
+    render();
+    return;
+  }
+  if(state.hydrating&&state.hydrating.has(id)){
+    clearTimeout(state.hydrating.get(id));
+    state.hydrating.delete(id);
+  }
+  if(!data.gallery||data.error){
+    const btn=document.querySelector(`[data-hydrate="${id}"]`);
+    if(btn){btn.disabled=false;btn.textContent='补全失败，重试';}
+    window.setStatus('补全失败：'+(data.error||'没有拿到详情'));
+    return;
+  }
+  const oldThumb=g.thumbUrl||'';
+  Object.assign(g,data.gallery,{lightweight:false});
+  if(/\/thumb\./i.test(oldThumb)&&!/\/thumb\./i.test(g.thumbUrl||'')) g.thumbUrl=oldThumb;
+  state.all.set(id,g);
+  render();
+  const dlBtn=document.querySelector(`[data-download="${id}"]`);
+  if(dlBtn) dlBtn.click();
+  else window.setStatus('补全完成，但详情仍不完整');
+};
+function sendDownload(id,btn){
+  const source=btn.getAttribute('data-source')||'nhentai';
+  const idText=String(id);
+  // Magazine results are stored per source ("nhentai:id", "hentaizap:id",
+  // "zeri:id"); the old lookup only used the "hentaizap:" key for non-HentaiZap
+  // sources, so nhentai/zeri download buttons silently did nothing.
+  const g=state.magazineAll.get(source+':'+idText)
+    || state.all.get(idText)
+    || state.magazineAll.get('hentaizap:'+idText);
+  if(!g){
+    window.setStatus('未找到该结果的下载数据，请重新搜索后再试');
+    return;
+  }
+  if(!bridge)return;
+  const mode=btn.getAttribute('data-mode')||'';
+  // In magazine mode the local format select belongs to the magazine bar.
+  const formatSelect=(state.magazine&&$('magFormat'))?$('magFormat'):$('format');
+  const baseFormat=formatSelect?formatSelect.value:'cbz';
+  const format=mode==='official'?'official':mode==='local'?(baseFormat==='zip'?'zip':'cbz'):$('format').value;
+  state.dl={gallery:g,root:state.root,format,phase:'preparing'};
+  btn.disabled=true;
+  bridge.postMessage({type:'download',gallery:g,root:state.root,format});
+}
+function dlFormatName(fmt){return fmt==='cbz'?'本地 CBZ':fmt==='official'?'官方 CBZ':'本地 ZIP'}
+function applyFormatForSource(){
+  const official=$('formatOfficial');
+  if(!official)return;
+  const isNhentai=$('source').value==='nhentai';
+  official.hidden=!isNhentai;
+  official.disabled=!isNhentai;
+  official.style.display=isNhentai?'':'none';
+  if(isNhentai) $('format').value='official';
+  else if($('format').value==='official') $('format').value='cbz';
+}
+function renderDlConfirm(data){
+  const fmt=data.format||'zip';
+  const dedupe=data.dedupe||null;
+  const warns=(data.warnings||[]).map(w=>`<div class="nhd-warn warn">${esc(w)}</div>`).join('');
+  $('dlContent').innerHTML=`
+    <button class="nhd-dl-close" id="dlClose" title="关闭">×</button>
+    <h2 class="nhd-dl-title">${esc(data.title||'准备下载')}</h2>
+    ${data.sub?`<div class="nhd-dl-sub">${esc(data.sub)}</div>`:''}
+    <div class="nhd-dl-path"><span class="nhd-dl-path-label">保存路径</span>${esc(data.path||'')}</div>
+    <div class="nhd-warns">${warns}</div>
+    <div class="nhd-warn info">下载过程中请保持此页面在前台。下载完成后会生成 ${esc(dlFormatName(fmt))} 压缩包。</div>
+    <div class="nhd-dl-actions">
+      <button class="nhd-btn ghost small" id="dlCancel">取消</button>
+      ${dedupe?`<button class="nhd-btn ghost small" id="dlSkip">跳过</button>`:''}
+      ${dedupe&&data.exists?`<button class="nhd-btn ghost small" id="dlOverwrite">覆盖下载</button>`:''}
+      <button class="nhd-btn primary small" id="dlStart">${dedupe?'另存为副本':(data.exists?'覆盖并下载':'开始下载')}</button>
+    </div>`;
+  $('dlOverlay').hidden=false;
+  $('dlClose').onclick=()=>closeDl();
+  $('dlCancel').onclick=()=>closeDl();
+  if($('dlSkip'))$('dlSkip').onclick=()=>closeDl();
+  if($('dlOverwrite'))$('dlOverwrite').onclick=()=>{
+    const dl=state.dl; if(!dl)return;
+    dl.phase='running';
+    renderDlRunning();
+    if(bridge) bridge.postMessage({type:'start-download',gallery:dl.gallery,root:dl.root,format:dl.format});
+  };
+  $('dlStart').onclick=()=>{
+    const dl=state.dl; if(!dl)return;
+    dl.phase='running';
+    renderDlRunning();
+    if(bridge) bridge.postMessage({type:'start-download',gallery:dl.gallery,root:dl.root,format:dl.format,mode:dedupe?'copy':''});
+  };
+}
+function dlModeLabel(mode,format){
+  if(mode==='official') return '官方 CBZ';
+  if(format==='cbz') return '本地 CBZ（逐页图片）';
+  return '本地 ZIP（逐页图片）';
+}
+function renderDlRunning(){
+  const dl=state.dl;
+  $('dlContent').innerHTML=`
+    <h2 class="nhd-dl-title">下载中</h2>
+    <div class="nhd-dl-sub">${esc(dl?.gallery?.englishTitle||'')}</div>
+    <div class="nhd-dl-path"><span class="nhd-dl-path-label">保存路径</span><span>${esc(dl?.pathText||'')}</span></div>
+    <div class="nhd-progress"><div class="nhd-bar"><i id="dlBar" style="width:0%"></i></div><div class="nhd-progress-top"><span id="dlStatus">准备下载…</span><span class="pct" id="dlPct">0%</span></div></div>
+    <div class="nhd-dl-mode" id="dlMode">当前下载：${esc(dlModeLabel(dl?.mode,dl?.format))}</div>
+    <div class="nhd-dl-actions"><button class="nhd-btn ghost small" id="dlAbort">取消</button></div>`;
+  $('dlAbort').onclick=()=>{
+    if(bridge) bridge.postMessage({type:'abort-download'});
+    const s=$('dlStatus'); if(s)s.textContent='正在取消…';
+  };
+}
+function closeDl(){
+  $('dlOverlay').hidden=true;
+  state.dl=null;
+  document.querySelectorAll('[data-download]').forEach(b=>b.disabled=false);
+}
+window.showDownloadDialog=function(data){
+  if(!state.dl) state.dl={phase:'preparing'};
+  state.dl.data=data;
+  state.dl.pathText=data.path||'';
+  state.dl.format=data.format||'zip';
+  state.dl.mode=data.mode||(data.format==='official'?'official':'local');
+  renderDlConfirm(data);
+};
+window.setDownloadMode=function(mode){
+  if(!state.dl)return;
+  state.dl.mode=mode;
+  const n=$('dlMode');
+  if(n)n.textContent='当前下载：'+dlModeLabel(mode,state.dl.format);
+};
+window.setDownloadProgress=function(current,total,text){
+  if(!state.dl||state.dl.phase!=='running')return;
+  const pct=total>0?Math.round(current/total*100):0;
+  const bar=$('dlBar'); if(bar)bar.style.width=pct+'%';
+  const st=$('dlStatus'); if(st&&text)st.textContent=text; else if(st)st.textContent='下载中 '+current+'/'+total;
+  const p=$('dlPct'); if(p)p.textContent=pct+'%';
+};
+window.setProgress=window.setDownloadProgress;
+window.downloadDone=function(text,ok){
+  window.setStatus(text);
+  document.querySelectorAll('[data-download]').forEach(b=>b.disabled=false);
+  if(!state.dl)return;
+  state.dl.phase='done';
+  $('dlContent').innerHTML=`
+    <h2 class="nhd-dl-title ${ok?'is-ok':'is-fail'}">${ok?'下载完成':'下载失败'}</h2>
+    <div class="nhd-dl-sub">${esc(text||'')}</div>
+    <div class="nhd-done-mark ${ok?'is-ok':'is-fail'}">${ok?'✓ 已完成':'✕ 未完成'}</div>
+    <div class="nhd-dl-actions"><button class="nhd-btn ghost small" id="dlDoneClose">关闭</button></div>`;
+  $('dlDoneClose').onclick=()=>closeDl();
+};
+window.downloadQueued=function(data){
+  const d=data||{};
+  const title=d.title||'';
+  const pos=Math.max(1,Number(d.position)||1);
+  window.setStatus('已加入下载队列：'+title+'（前面还有 '+pos+' 个任务）');
+  if(state.dl){ state.dl.phase='queued'; closeDl(); }
+};
+window.downloadQueueStart=function(data){
+  const d=data||{};
+  const title=d.title||'';
+  const remaining=Number(d.remaining)||0;
+  window.setStatus('开始下载：'+title+(remaining>0?('（队列剩余 '+remaining+' 个）'):''));
+  state.dl={
+    phase:'running',
+    gallery:{englishTitle:title},
+    pathText:d.path||'',
+    format:d.format||'cbz',
+    mode:d.mode||'local'
+  };
+  renderDlRunning();
+  $('dlOverlay').hidden=false;
+};
+let collectPending=false;
+let collectTimer=null;
+let collectTimedOut=false;
+function setCollectState(kind,text){
+  const el=$('collectState');
+  if(!el)return;
+  el.hidden=false;
+  el.dataset.state=kind;
+  if(kind==='pending') el.innerHTML='<span class="nhd-collect-spin"></span><span>'+esc(text||'正在请求浏览器收集…')+'</span>';
+  else if(kind==='ok') el.innerHTML='<span class="icon">✓</span><span>'+esc(text||'收集完成')+'</span>';
+  else el.innerHTML='<span class="icon">✕</span><span>'+esc(text||'收集失败')+'</span>';
+}
+window.setCollectState=setCollectState;
+function clearCollectStatusTimer(){if(state.statusTimer){clearTimeout(state.statusTimer);state.statusTimer=0;}}
+function setCollectBusy(text){clearCollectStatusTimer();state.statusToken=(state.statusToken||0)+1;setCollectState('pending',text);}
+function scheduleCollectDone(text,notice){
+  // Payloads arrive in several phases (scan partial -> scan done -> hydration
+  // updates -> desktop enrichment). Only show "done" after a quiet period so
+  // the label does not flip between "收集完成" and "补全中".
+  clearCollectStatusTimer();
+  const last=state.lastPayload;
+  if(last){
+    const pending=Number(last.hydrateRemaining)||0;
+    const retryAt=Number(last.hydrateRetryAt)||0;
+    if(pending>0||retryAt>Date.now())return;
+  }
+  const token=(state.statusToken=(state.statusToken||0)+1);
+  state.statusTimer=setTimeout(()=>{
+    if(token!==state.statusToken)return;
+    state.statusTimer=0;
+    const latest=state.lastPayload;
+    if(latest&&((Number(latest.hydrateRemaining)||0)>0||(Number(latest.hydrateRetryAt)||0)>Date.now()))return;
+    setCollectState('ok',text);
+    if(notice!==undefined) showSourceNotice('info',notice||'');
+  },1400);
+}
+
+// Desktop enrichment reports its own progress; feed it through the same state
+// machine instead of setting "ok" directly while the browser still hydrates.
+window.updateDesktopHydrateStatus=function(done,remaining,rateLimited,manual){
+  const finished=Number(done)||0;
+  const rest=Math.max(0,Number(remaining)||0);
+  // Auto enrichment is a background filler; it must not overwrite the main
+  // "收集完成" state after the browser has already finished. Only a manual
+  // "继续补全" may change the visible collection state.
+  if(!manual){
+    if(rateLimited) window.setStatus('桌面补全因限流暂停（剩余 '+rest+' 条）');
+    else if(rest>0) window.setStatus('桌面补全中（剩余 '+rest+' 条）');
+    return;
+  }
+  if(rateLimited){
+    setCollectBusy('收集完成 · 桌面补全因限流暂停（剩余 '+rest+' 条）');
+    if(manual) showSourceNotice('info','桌面补全暂停：nhentai 限流，剩余 '+rest+' 条；稍后点「继续补全」重试');
+    return;
+  }
+  if(rest>0){
+    setCollectBusy('收集完成 · 正在补全 '+finished+' 条（剩余 '+rest+'）');
+    if(manual) showSourceNotice('info','桌面补全完成 '+finished+' 条，仍有 '+rest+' 条未能补全');
+    return;
+  }
+  if(finished===0){
+    scheduleCollectDone('收集完成 · 桌面端无需补全','');
+    return;
+  }
+  scheduleCollectDone(
+    '收集完成 · 本批补全完成 '+finished+' 个',
+    '桌面补全完成，共 '+finished+' 条',
+  );
+};
+function sourceLabel(code){return sourceName({source:code||'nhentai'})}
+function showSourceNotice(kind,text){
+  const el=$('sourceNotice');
+  if(!el)return;
+  el.hidden=!text;
+  el.dataset.kind=kind||'info';
+  el.textContent=text||'';
+}
+function recommendedActionFor(payload,scanErrors,hydrateRemaining,noCandidates){
+  if(noCandidates)return '深度扫描';
+  const errorText=(scanErrors||[]).join(' ');
+  if(/扫描|搜索|超时|限流|429|未加载|部分结果/i.test(errorText))return '请求浏览器收集';
+  if(hydrateRemaining>0||/补全|详情/i.test(errorText))return '继续补全';
+  return '';
+}
+function withActionHint(text,action){
+  return action?`${text} 建议点「${action}」。`:text;
+}
+function requestCollect(deep,fresh){
+  applyFormatForSource();
+  const target=$('source').value;
+  const old=state.dataSource;
+  state.pendingSource=target;
+  const oldText=old?sourceLabel(old):'';
+  const targetText=sourceLabel(target);
+  showSourceNotice('pending',oldText
+    ? `正在等待 ${targetText} 数据… 当前显示的是上次 ${oldText} 数据`
+    : `正在等待 ${targetText} 数据…`);
+  collectPending=true;
+  collectTimedOut=false;
+  setCollectState('pending',deep?'正在请求浏览器深度收集…':'正在请求浏览器收集…');
+  window.setStatus(deep?'正在请求浏览器深度收集…':'正在请求浏览器收集…');
+  if(collectTimer)clearTimeout(collectTimer);
+  const waitMs=deep?120000:(target==='zeri'?90000:30000);
+  collectTimer=setTimeout(()=>{
+    if(!collectPending)return;
+    collectPending=false;
+    collectTimedOut=true;
+    setCollectState('error','浏览器未响应');
+    showSourceNotice('error',oldText
+      ? `${targetText} 未响应；当前显示的仍是上次 ${oldText} 数据`
+      : `${targetText} 未响应，浏览器没有返回数据`);
+    window.setStatus('浏览器未响应');
+  },waitMs);
+  if(!bridge){
+    collectPending=false;
+    clearTimeout(collectTimer);
+    setCollectState('error','桌面未连接浏览器');
+    showSourceNotice('error','桌面未连接浏览器');
+    return;
+  }
+  if(fresh){setCollectState('pending','正在请求浏览器强制重扫…');window.setStatus('正在请求浏览器强制重扫…');}
+  bridge.postMessage({type:'command',source:target,deep,fresh:!!fresh});
+}
+window.renderData=function(payload){
+  if(payload&&payload.commandAck){
+    clearBridgeCommandWatchdog();
+    const hydrateBtn=$('hydrate');
+    if(hydrateBtn){hydrateBtn.disabled=false;hydrateBtn.textContent='继续补全';}
+    if(payload.commandAck==='clear-cache'){
+      window.setStatus('详情缓存已清空');
+      return;
+    }
+    if(payload.commandAck==='hydrate-rest'){
+      state.hydrateAckRun=state.hydrateRun||0;
+      setCollectState('pending','浏览器已收到，正在补全…');
+      beginBridgeCommand('继续补全完成',90000);
+    }
+    return;
+  }
+  clearBridgeCommandWatchdog();
+  state.lastPayload=payload;
+  const idleHydrate=$('hydrate');
+  if(idleHydrate&&idleHydrate.disabled){idleHydrate.disabled=false;idleHydrate.textContent='继续补全';}
+  const clientId=String(payload&&payload.clientId||'');
+  const workKey=String(payload&&payload.workKey||'')||(payload&&payload.current?`${payload.current.source||'nhentai'}:${payload.current.id}`:'');
+  const seq=Number(payload&&payload.seq)||0;
+  const scanToken=Number(payload&&payload.scanToken)||0;
+  // Global seq guard: prevents a slower client from overwriting newer data.
+  if(seq&&state.lastPayloadSeq&&seq<state.lastPayloadSeq)return;
+  if(seq)state.lastPayloadSeq=seq;
+  // scanToken is per page session, so track it per client+work; a new work or
+  // a new tab must not be blocked by another page's token.
+  if(scanToken){
+    const scopeKey=clientId+'|'+workKey;
+    const scopes=state.payloadScopes||(state.payloadScopes={});
+    const previous=Number(scopes[scopeKey])||0;
+    if(scanToken<previous)return;
+    scopes[scopeKey]=scanToken;
+    state.lastScanToken=scanToken;
+  }
+  // Only accepted payloads become the diagnostic mirror; assigning before the
+  // guards used to make __nhdLastPayload (and therefore diagnostics) disagree
+  // with what the UI actually rendered.
+  window.__nhdLastPayload = payload;
+  const lateReturn=!collectPending && collectTimedOut;
+  if(collectPending){
+    collectPending=false;
+    if(collectTimer)clearTimeout(collectTimer);
+  }
+  collectTimedOut=false;
+  if(payload.scriptVersion&&$('scriptVersion')) $('scriptVersion').textContent='脚本 v'+payload.scriptVersion;
+  state.dataSource=payload.source||payload.current?.source||state.dataSource;
+  state.pendingSource=null;
+  showSourceNotice('info','');
+  state.current=payload.current||null;
+  state.magazineIssue=payload.magazineIssue||null;
+  const expiredCount=Number(payload.expiredCount)||0;
+  const expiredNotice=$('expiredNotice');
+  if(expiredNotice){
+    expiredNotice.hidden=expiredCount===0;
+    expiredNotice.textContent=expiredCount>0?'可能已失效数量：'+expiredCount:'';
+  }
+  state.all=new Map();
+  const add=g=>{if(g&&g.id!=null)state.all.set(String(g.id),g)};
+  const liveCurrent=state.current&&!state.current.expired?state.current:null;
+  add(liveCurrent);
+  const translations=payload.translations||[];
+  const compilations=payload.compilations||[];
+  const series=payload.series||[];
+  const related=sortTranslations(payload.highRelated||payload.related||[]);
+  const rawSameAuthor=(payload.source==='zeri')
+  ?(payload.sameAuthor||[])
+  :(()=>{const map=new Map();for(const g of [...(payload.sameAuthor||[]),...(payload.lowRelated||[])]){if(g&&g.id!=null)map.set(String(g.id),g);}return [...map.values()];})();
+  const rawTitleOnlyAll=payload.titleOnly||[];
+  const rawRelatedRecommendations=rawTitleOnlyAll.filter(g=>g&&g.relatedSource);
+  const rawTitleOnly=rawTitleOnlyAll.filter(g=>!(g&&g.relatedSource));
+  const rawMagazineIssues=payload.magazineIssues||[];
+  const rawAuthorMagazines=payload.authorMagazineIssues||[];
+  const partial=!!payload.partial;
+  const noCandidates=!(
+    translations.length||compilations.length||series.length||related.length||rawSameAuthor.length||rawTitleOnly.length||rawMagazineIssues.length||rawAuthorMagazines.length
+  );
+  const hydrateRemaining=Number(payload.hydrateRemaining)||0;
+  const hydrateDone=Number(payload.hydrateDone)||0;
+  const hydrateTotal=Number(payload.hydrateTotal)||0;
+  const hydrateFinished=!!payload.hydrateFinished;
+  const hydrateFinishedTotal=Number(payload.hydrateFinishedTotal)||0;
+  const hydrateSuccess=Number(payload.hydrateSuccess)||0;
+  const hydrateFailed=Number(payload.hydrateFailed)||0;
+  const hydrateTimeout=Number(payload.hydrateTimeout)||0;
+  const hydrateStopped=payload.hydrateStopped||'';
+  const hydratePending=Number(payload.hydratePendingCards)||0;
+  const hydrateRetryAt=Number(payload.hydrateRetryAt)||0;
+  const hydrateRetryLeft=hydrateRetryAt>Date.now()?Math.ceil((hydrateRetryAt-Date.now())/1000):0;
+  const hydrateActive=!partial&&(hydrateRemaining>0||(hydrateTotal>0&&!hydrateFinished&&hydrateDone<hydrateTotal));
+  if(partial){
+    const progress=String(payload.message||'').trim();
+    setCollectBusy(progress?progress.slice(0,80):'正在收集页面数据…');
+    showSourceNotice('info','');
+  } else if(noCandidates){
+    const queryStats=Array.isArray(payload.queryStats)?payload.queryStats:[];
+    const apiReturnedHits=queryStats.some(q=>Number(q&&q.got)>0||Number(q&&q.accepted)>0);
+    if(apiReturnedHits){
+      setCollectState('ok','收集完成 · 没有相关候选');
+      showSourceNotice('info',withActionHint('查询正常返回，但没有找到当前作品的相关候选（可能没有其他版本/系列）。',payload.nextAction||'深度扫描'));
+    }else{
+      setCollectState('error','已返回，但没有候选');
+      showSourceNotice('error',withActionHint(`${sourceLabel(payload.source||state.dataSource)} 没有返回候选，可能被 Cloudflare 拦截或未登录`,payload.nextAction||'深度扫描'));
+    }
+  } else if(hydrateRetryLeft>0&&payload.hydrateStopped==='rate-limit'){
+    setCollectBusy(`收集完成 · 限流中，约 ${hydrateRetryLeft} 秒后自动重试`);
+    showSourceNotice('info','nhentai 限流，脚本会自动重试；也可以点「继续补全」立即尝试。');
+  } else if(hydrateActive){
+    const total=hydrateTotal||hydrateDone+hydrateRemaining;
+    setCollectBusy(`收集完成 · 正在补全 ${hydrateDone}/${total}`);
+    showSourceNotice('info',withActionHint(`正在补全候选详情，剩余 ${Math.max(0,hydrateRemaining||total-hydrateDone)} 个；卡片会自动更新。`,payload.nextAction||'继续补全'));
+  } else {
+    let okText='收集完成';
+    let noticeText='';
+    if(hydrateFinished&&hydrateStopped==='rate-limit'){
+      okText='收集完成 · 补全因限流中止';
+      noticeText=`补全因 nhentai 限流中止：成功 ${hydrateSuccess}，失败 ${hydrateFailed}，超时 ${hydrateTimeout}，剩余 ${hydrateRemaining}。`;
+    }else if(hydrateFinished&&hydrateFinishedTotal>0){
+      if(hydrateFailed||hydrateTimeout){
+        okText='收集完成 · 本批补全结束';
+        noticeText=`本批补全结束：成功 ${hydrateSuccess}，失败 ${hydrateFailed}，超时 ${hydrateTimeout}。`;
+      }else{
+        okText=`收集完成 · 本批补全完成 ${hydrateFinishedTotal} 个`;
+        noticeText=`候选详情补全完成，共 ${hydrateFinishedTotal} 个。`;
+      }
+    }else if(lateReturn){
+      okText='数据已返回（延迟）';
+    }
+    if(hydratePending>0){
+      okText=okText+' · '+hydratePending+' 张待补全';
+      noticeText=(noticeText?noticeText+' ':'')+`仍有 ${hydratePending} 张卡片详情不完整，可点「继续补全」。`;
+    }
+    scheduleCollectDone(okText,noticeText);
+  }
+  const scanErrors=Array.isArray(payload.errors)?payload.errors.filter(Boolean):[];
+  if(!partial&&scanErrors.length&&!(payload.zeriStats&&Array.isArray(payload.zeriStats.queries))){
+    const action=payload.nextAction||recommendedActionFor(payload,scanErrors,0,false);
+    showSourceNotice('error',withActionHint('部分结果未加载：'+scanErrors.slice(0,2).join('；')+'.',action));
+  }
+  const zeriStats=payload.zeriStats&&Array.isArray(payload.zeriStats.queries)?payload.zeriStats:null;
+  if(!partial&&!scanErrors.length&&zeriStats&&!payload.hydrateRemaining){
+    const queryText=zeriStats.queries
+      .filter(q=>q.cards>0||q.parsed>0)
+      .map(q=>`${q.label} 卡片${q.cards}/解析${q.parsed}`)
+      .join('；');
+    showSourceNotice('info',
+      `Zeri 查询统计：${queryText||'无'}；去重后 ${zeriStats.uniqueCollected||zeriStats.collected} 个作品，分区合计 ${zeriStats.resultCount} 个。`);
+  }else if(!partial&&!scanErrors.length&&!payload.hydrateRemaining&&!hydrateActive){
+    const hydrateMissingCreator=Number(payload.hydrateMissingCreatorCards)||Number(payload.hydratePendingCards)||0;
+    const hydrateMissingTags=Number(payload.hydrateMissingTagCards)||0;
+    const hydrateUnlabeled=Number(payload.hydrateUnlabeledCards)||0;
+  if(!partial&&!scanErrors.length&&!payload.hydrateRemaining){
+    if(hydrateMissingCreator||hydrateMissingTags){
+      const parts=[];
+      if(hydrateMissingCreator)parts.push('缺作者 '+hydrateMissingCreator+' 张');
+      if(hydrateMissingTags)parts.push('缺标签 '+hydrateMissingTags+' 张');
+      showSourceNotice('info','详情不完整：'+parts.join(' / ')+'；点「继续补全」或在浏览器中保持该页面可见。');
+    }else if(hydrateUnlabeled){
+      showSourceNotice('info',hydrateUnlabeled+' 张卡片 nhentai 没有作者标签（已用标题推测作者，可忽略此提示）。');
+    }
+  }
+  }
+  if(payload.source) $('source').value=payload.source;
+  else if(state.current?.source) $('source').value=state.current.source;
+  applyFormatForSource();
+  const crossSource=!!(state.current&&payload.source&&payload.source!==state.current.source);
+  state.sections=[];
+  const mergedAll=(crossSource?translations.slice():sortTranslations([liveCurrent,...translations].filter(Boolean)));
+  const relatedById=new Map();
+  [...related,...rawSameAuthor].forEach(g=>{if(g&&g.id!=null)relatedById.set(String(g.id),g)});
+  const relatedAll=sortTranslations([...relatedById.values()]);
+  mergedAll.forEach(add); series.forEach(add); compilations.forEach(add); relatedAll.forEach(add);
+  const merged=mergedAll.filter(g=>!liveCurrent||String(g.id)!==String(liveCurrent.id));
+  const knownIds=new Set([...(liveCurrent?[liveCurrent]:[]),...merged,...compilations,...series,...relatedAll].map(g=>String(g.id)));
+  const magazineIssues=rawMagazineIssues.filter(g=>!knownIds.has(String(g.id)));
+  const authorMagazines=rawAuthorMagazines.filter(g=>!knownIds.has(String(g.id)));
+  const relatedRecommendationIds=new Set(rawRelatedRecommendations.map(g=>String(g.id)));
+  const nhentaiRelated=[
+    ...relatedAll.filter(g=>g.relatedFallback&&!magazineIssues.some(m=>String(m.id)===String(g.id))),
+    ...rawRelatedRecommendations.filter(g=>!relatedAll.some(m=>String(m.id)===String(g.id))&&!magazineIssues.some(m=>String(m.id)===String(g.id))),
+  ];
+  const creatorRelated=relatedAll.filter(g=>!g.relatedFallback&&!magazineIssues.some(m=>String(m.id)===String(g.id)));
+  const titleOnly=sortTranslations(rawTitleOnly.filter(g=>!knownIds.has(String(g.id))&&!relatedAll.some(m=>String(m.id)===String(g.id))));
+  magazineIssues.forEach(add);
+  authorMagazines.forEach(add);
+  compilations.forEach(add);
+  relatedAll.forEach(add);
+  titleOnly.forEach(add);
+  if(typeof nhentaiRelated!=='undefined') nhentaiRelated.forEach(add);
+  if(liveCurrent) state.sections.push({title:'当前作品',items:[liveCurrent]});
+  if(merged.length) state.sections.push({title:'其他版本 / 翻译',items:merged});
+  if(compilations.length){
+    const incompleteCount=compilations.filter(g=>g.compilationIncomplete).length;
+    state.sections.push({title:'合集 / 合订本',items:compilations,hint:incompleteCount
+      ?'其中 '+incompleteCount+' 个为缺页 / Incomplete 残缺合集；已单独标记，但仍归入合集区。'
+      :'标题包含当前作品和另一部作品的合集；页数通常明显多于单话。'});
+  }
+const seriesGrouped=groupWorkVariants(series);if(seriesGrouped.length){const seriesTotal=seriesGrouped.reduce((n,g)=>n+1+((g.seriesVariants||[]).length),0);const cnt=seriesTotal>seriesGrouped.length?`${seriesGrouped.length} 部 · 共 ${seriesTotal} 个版本`:'';state.sections.push({title:'同系列作品',items:seriesGrouped,visibleCount:20,countText:cnt,hint:'按系列编号排序；默认显示前 20 部，其余可展开。'});}
+  if(magazineIssues.length) state.sections.push({title:'同杂志期号',items:magazineIssues,hint:'同一杂志、且包含当前作者的其他期号；整本内容可能与当前作品不同。'});
+  if(authorMagazines.length) state.sections.push({title:'同作者杂志期号',items:authorMagazines,hint:'该杂志期号包含当前作者作品，但不是同一部作品。'});
+  if(state.current&&(!partial||!noCandidates)){
+    const fallbackAll=(rawSameAuthor||[]).filter(g=>g.fallbackKept);
+    const fallbackPending=fallbackAll.filter(g=>g.fallbackPending);
+    const fallbackRelated=fallbackAll.filter(g=>!g.fallbackPending);
+    const relatedWorks=(related||[]).filter(g=>!g.relatedFallback);
+    const shortRelated=(rawSameAuthor||[]).filter(g=>!g.fallbackKept&&!g.relatedFallback&&g.sameAuthorShort);
+    const authorWorks=(rawSameAuthor||[]).filter(g=>!g.fallbackKept&&!g.relatedFallback&&!g.sameAuthorShort);
+    const relatedGrouped=groupWorkVariants(relatedWorks);if(relatedGrouped.length) state.sections.push({title:'相关作品',items:sortByRelevance(relatedGrouped),hint:'同作者且标题/系列沾边的作品；语言版本已合并。'});
+    const currentInfoTags=(payload.current&&payload.current.tags)||[];
+    const currentHasTaggedCreator=currentInfoTags.some(t=>t&&(t.type==='artist'||t.type==='group'));
+    const currentInfoComplete=currentInfoTags.length>=3&&!(payload.current&&payload.current.lightweight);
+    const allowAuthorSections=!(currentInfoComplete&&!currentHasTaggedCreator);
+    const authorGrouped=groupWorkVariants(authorWorks);if(allowAuthorSections&&authorGrouped.length) state.sections.push({title:'同作者相关作品',items:sortByRelevance(authorGrouped),collapsed:true,countText:`${authorGrouped.length} 部`,hint:'仅同作者、与当前作品标题无关；点击展开。'});
+    const shortGrouped=groupWorkVariants(shortRelated);if(allowAuthorSections&&shortGrouped.length) state.sections.push({title:'同作者关联短篇',items:sortByRelevance(shortGrouped)});
+    const zs=payload.zeriStats||{};
+    const pendingTotal=Number(zs.fallbackPendingTotal)||fallbackPending.length;
+    const unavailable=Number(zs.fallbackUnavailable)||0;
+    const truncated=Number(zs.fallbackTruncated)||0;
+    const fallbackExtra=[];
+    if(pendingTotal) fallbackExtra.push(`另有 ${pendingTotal} 条详情未补全`);
+    if(unavailable) fallbackExtra.push(`其中 ${unavailable} 条详情不可用`);
+    if(truncated) fallbackExtra.push(`已截断 ${truncated} 条`);
+    if(fallbackRelated.length||fallbackPending.length) state.sections.push({title:'相关作品（未确认）',items:sortByRelevance(fallbackRelated),hint:'来自搜索/作者页的兜底结果，作者或标题关联较弱；已按相似度取前 40。'+(fallbackExtra.length?`（${fallbackExtra.join('，')}）`:'')});
+    if(nhentaiRelated.length) state.sections.push({title:'nhentai 关联',items:nhentaiRelated,visibleCount:10,countText:`${nhentaiRelated.length} 部`,hint:'nhentai 关联接口返回的推荐结果，不一定是同一作品；轻量显示，不补全详情。'});
+    state.sections.push({title:'可能感兴趣',group:true,items:groupWorkVariants(titleOnly),visibleCount:10,showEmpty:true,countText:`${titleOnly.length} 部`,hint:'标题相同或高度相似，但作者与当前作品不同或未知；可能不是同一作品。'+(titleOnly.length>10?' 默认显示前 10 条，其余可展开。':'')});
+  }
+  const hintCurrent = liveCurrent || state.current || null;
+  for(const section of state.sections){
+    if(/其他版本/.test(section.title)) continue;
+    for(const gallery of section.items||[]){
+      if(looksLikeSameWorkVariant(gallery,hintCurrent)) gallery.__sameWorkVariant=true;
+      for(const variant of gallery.seriesVariants||[]){
+        if(looksLikeSameWorkVariant(variant,hintCurrent)) variant.__sameWorkVariant=true;
+      }
+    }
+  }
+  const dupCounts=new Map();
+  for(const section of state.sections){
+    for(const gallery of section.items||[]){
+      for(const item of [gallery,...(gallery.seriesVariants||[])]){
+        const key=duplicateUploadKey(item);
+        if(key) dupCounts.set(key,(dupCounts.get(key)||0)+1);
+      }
+    }
+  }
+  for(const section of state.sections){
+    for(const gallery of section.items||[]){
+      for(const item of [gallery,...(gallery.seriesVariants||[])]){
+        const key=duplicateUploadKey(item);
+        if(key && (dupCounts.get(key)||0)>1) item.__dupUpload=true;
+      }
+    }
+  }
+  render();
+  state.zeriStats=(payload.source==='zeri')?(payload.zeriStats||null):null;
+  const variantTotal=[...state.sections].reduce((n,sec)=>n+(sec.items||[]).reduce((m,g)=>m+((g.seriesVariants||[]).length),0),0);
+  const pendingFallback=(payload.sameAuthor||[]).filter(g=>g.fallbackPending).length;
+  if(state.zeriStats&&state.zeriStats.collected){
+    window.setStatus('作品 '+state.all.size+' · 去重候选 '+state.zeriStats.collected+(variantTotal?' · 折叠变体 '+variantTotal:'')+(pendingFallback?' · 未补全 '+pendingFallback:''));
+  }else{
+    window.setStatus('已接收 '+state.all.size+' 个作品');
+  }
+};
+window.setRoot=function(root){
+  state.root=root||'';
+  if($('rootLabel')) $('rootLabel').textContent=state.root||'未设置';
+  renderHeader();
+};
+let bridgeCommandTimer=null;
+function clearBridgeCommandWatchdog(){
+  if(bridgeCommandTimer){clearTimeout(bridgeCommandTimer);bridgeCommandTimer=null;}
+}
+function beginBridgeCommand(label,timeoutMs){
+  clearBridgeCommandWatchdog();
+  bridgeCommandTimer=setTimeout(function(){
+    bridgeCommandTimer=null;
+    setCollectState('pending','浏览器可能在后台，命令已排队…');
+    showSourceNotice('info','浏览器可能在后台：「'+label+'」命令已排队，切回目标页面后会自动执行。');
+    const btn=$('hydrate');
+    if(btn){btn.disabled=false;btn.textContent='继续补全';}
+  },timeoutMs||30000);
+}
+
+window.setStatus=function(text){$('status').textContent=text;};
+$('source').addEventListener('change',()=>{
+  applyFormatForSource();
+  requestCollect(false);
+});
+$('rescan').addEventListener('click',()=>requestCollect(false));
+$('hydrate').addEventListener('click',()=>{
+  if(!bridge)return;
+  const lastPayload=window.__nhdLastPayload||null;
+  const hydrateBtn=$('hydrate');
+  if(hydrateBtn){hydrateBtn.disabled=true;}
+  if(lastPayload&&lastPayload.source==='nhentai'){
+    // Prefer the browser: it owns the candidate list, so desktop-only hydration
+    // left the page's pending list untouched and a later visibility change
+    // started a second round. Fall back to desktop only if the page never acks.
+    showSourceNotice('info','已请求浏览器继续补全未完成候选…（8 秒无响应则改用桌面补全）');
+    beginBridgeCommand('继续补全',120000);
+    const run=(state.hydrateRun=(state.hydrateRun||0)+1);
+    state.hydrateAckRun=0;
+    bridge.postMessage({type:'hydrate-rest'});
+    setTimeout(()=>{
+      if(state.hydrateRun!==run) return;
+      if(state.hydrateAckRun===run) return;
+      showSourceNotice('info','浏览器未响应，改用桌面补全…');
+      bridge.postMessage({type:'hydrate-desktop'});
+    },8000);
+  } else {
+    showSourceNotice('info','已请求浏览器继续补全未完成候选…');
+    beginBridgeCommand('继续补全',30000);
+    bridge.postMessage({type:'command',action:'hydrate-rest'});
+  }
+});
+$('deep').addEventListener('click',()=>requestCollect(true));
+$('fresh').addEventListener('click',()=>requestCollect(false,true));
+$('moreBtn').addEventListener('click',(event)=>{
+  event.stopPropagation();
+  const menu=$('moreMenu');
+  if(menu) menu.hidden=!menu.hidden;
+});
+document.addEventListener('click',(event)=>{
+  const wrap=$('moreWrap');
+  const menu=$('moreMenu');
+  if(!menu||!wrap) return;
+  if(!wrap.contains(event.target)) menu.hidden=true;
+});
+$('moreMenu').addEventListener('click',()=>{ const menu=$('moreMenu'); if(menu) menu.hidden=true; });
+$('loadAuthor').addEventListener('click',()=>{
+  const menu=$('moreMenu'); if(menu) menu.hidden=true;
+  if(!bridge){window.setStatus('仅桌面端可用');return;}
+  window.setStatus('已请求浏览器加载同作者作品…');
+  beginBridgeCommand('加载同作者',120000);
+  bridge.postMessage({type:'command',action:'artist-works'});
+});
+$('jmOpen').addEventListener('click',()=>{
+  const raw=String($('jmInput').value||'').trim();
+  if(!raw){window.setStatus('请输入 JM 号或 18comic 链接');return;}
+  let id=''; let type='album';
+  const albumMatch=/\/album\/(\d+)/i.exec(raw);
+  const photoMatch=/\/photo\/(\d+)/i.exec(raw);
+  const idMatch=/(?:jm)?\s*(\d{3,})/i.exec(raw);
+  if(albumMatch){id=albumMatch[1];type='album';}
+  else if(photoMatch){id=photoMatch[1];type='photo';}
+  else if(idMatch){id=idMatch[1];}
+  if(!id){window.setStatus('无法识别 JM 号/链接');return;}
+  const url=type==='photo'
+    ? `https://18comic.vip/photo/${id}/#nhd-open`
+    : `https://18comic.vip/album/${id}/#nhd-open`;
+  window.open(url,'_blank','noopener');
+  window.setStatus(`已打开 JM${id}，浏览器页面会自动弹出下载面板`);
+});
+$('jmInput').addEventListener('keydown',(event)=>{
+  if(event.key==='Enter'){ event.preventDefault(); $('jmOpen').click(); }
+});
+$('jmMenu').addEventListener('click',()=>{
+  const menu=$('moreMenu'); if(menu) menu.hidden=true;
+  const bar=$('jmBar'); if(!bar) return;
+  const mag=$('magBar'); if(mag) mag.hidden=true;
+  bar.hidden=!bar.hidden;
+  if(!bar.hidden){ const input=$('jmInput'); if(input){ input.focus(); input.select(); } }
+});
+$('jmBarClose').addEventListener('click',()=>{ const bar=$('jmBar'); if(bar) bar.hidden=true; });
+$('diag').addEventListener('click',()=>{if(!bridge){setCollectState('error','桌面未连接浏览器');return;}setCollectState('pending','正在导出诊断…');window.setStatus('正在导出诊断…');bridge.postMessage({type:'export-diagnostics',payload:buildDiagnosticsPayload()});});
+$('magOpen').addEventListener('click',()=>{
+  const bar=$('magBar');
+  if(!bar)return;
+  const jm=$('jmBar'); if(jm) jm.hidden=true;
+  bar.hidden=!bar.hidden;
+  if(!bar.hidden){const input=$('magInput');if(input){input.focus();input.select();}}
+});
+$('magBarClose').addEventListener('click',()=>{$('magBar').hidden=true;});
+$('magSearchBtn').addEventListener('click',()=>{
+  const raw=String($('magInput').value||'').trim();
+  if(!raw){window.setStatus('请输入杂志期号或 HentaiZap 链接/ID');return;}
+  $('magBar').hidden=true;
+  if(/^https?:\/\//i.test(raw)||/^\d{5,}$/.test(raw)){
+    if(!bridge){window.setStatus('桌面未连接浏览器');return;}
+    bridge.postMessage({type:'hentaizap-gallery',url:raw});
+    window.setStatus('正在解析 HentaiZap 链接…');
+    return;
+  }
+  openMagazine(raw);
+});
+$('magInput').addEventListener('keydown',(event)=>{
+  if(event.key==='Enter'){ event.preventDefault(); $('magSearchBtn').click(); }
+});
+$('clear').addEventListener('click',()=>{if(bridge){window.setStatus('已请求浏览器清空详情缓存');bridge.postMessage({type:'command',action:'clear-cache'});}});
+$('pick').addEventListener('click',()=>{if(bridge)bridge.postMessage({type:'pick'});});
+setInterval(function(){
+  document.querySelectorAll('.nhd-card img').forEach(function(img){
+    if(img.dataset.failed==='1'&&img.isConnected){
+      img.dataset.failed='0';
+      img.src=img.dataset.proxy+'&r='+Date.now();
+    }
+  });
+},30000);
+applyFormatForSource();
+if(bridge) bridge.postMessage({type:'ready'});
+</script>
+</body>
+</html>
+
+
